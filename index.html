@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluffy English Mate - ふわふわ英会話パートナー</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-ja: 'M PLUS Rounded 1c', sans-serif;
+      --font-en: 'Nunito', sans-serif;
+    }
+    body {
+      font-family: var(--font-ja);
+      overflow-x: hidden;
+      margin: 0;
+      user-select: none;
+    }
+    .font-en {
+      font-family: var(--font-en);
+    }
+    input, textarea {
+      user-select: text;
+    }
+
+    /* キャラクター待機揺れ */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(1deg); }
+    }
+    @keyframes bounceHappy {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      30% { transform: translateY(-20px) scale(1.05, 0.95); }
+      55% { transform: translateY(0px) scale(0.97, 1.04); }
+      75% { transform: translateY(-9px) scale(1.02, 0.98); }
+    }
+    @keyframes tiltThink {
+      0%, 100% { transform: rotate(-4deg) translateY(0px); }
+      50% { transform: rotate(-8deg) translateY(-4px); }
+    }
+    @keyframes swayEncourage {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(3deg) scale(1.03); }
+      75% { transform: rotate(-3deg) scale(1.03); }
+    }
+    .anim-normal { animation: floatSoft 3.4s ease-in-out infinite; }
+    .anim-happy { animation: bounceHappy 1.1s ease-in-out infinite; }
+    .anim-thinking { animation: tiltThink 2.2s ease-in-out infinite; }
+    .anim-encouraging { animation: swayEncourage 1.8s ease-in-out infinite; }
+
+    /* 瞬き */
+    @keyframes blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+    .eye-blink {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: blink 4.2s infinite;
+    }
+
+    /* 口パク */
+    @keyframes talkMouth {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1.25); }
+    }
+    .mouth-talking {
+      transform-origin: center top;
+      transform-box: fill-box;
+      animation: talkMouth 0.22s ease-in-out infinite;
+    }
+
+    /* 録音中パルス */
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.7; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .mic-pulse::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: #fb7185;
+      animation: pulseRing 1.3s ease-out infinite;
+      z-index: -1;
+    }
+
+    /* 天気アニメーション */
+    @keyframes rainFall {
+      0% { transform: translateY(-20vh) translateX(0); opacity: 0; }
+      20% { opacity: 0.65; }
+      100% { transform: translateY(110vh) translateX(-40px); opacity: 0.2; }
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+      20% { opacity: 0.9; }
+      100% { transform: translateY(105vh) translateX(35px) rotate(360deg); opacity: 0.4; }
+    }
+    @keyframes petalFall {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.95; }
+      100% { transform: translateY(105vh) translateX(80px) rotate(540deg); opacity: 0.3; }
+    }
+    @keyframes floatCloud {
+      0% { transform: translateX(-180px); }
+      100% { transform: translateX(calc(100vw + 220px)); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    @keyframes popFloat {
+      0% { transform: translateY(0) scale(0.6); opacity: 0; }
+      25% { opacity: 1; transform: translateY(-18px) scale(1.1); }
+      100% { transform: translateY(-55px) scale(0.95); opacity: 0; }
+    }
+    .fx-float { animation: popFloat 1.8s ease-out forwards; }
+
+    /* 紙吹雪 */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ガラス風カード */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 32px rgba(45, 55, 72, 0.12);
+    }
+
+    /* スクロールバー */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen relative overflow-hidden">
+
+  <!-- ダイナミック背景レイヤー（空・季節・時間帯・天気） -->
+  <div id="bg-sky" class="fixed inset-0 transition-all duration-1000 z-0"></div>
+  <div id="bg-celestial" class="fixed inset-0 pointer-events-none z-0"></div>
+  <div id="bg-clouds" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+  <div id="bg-scene" class="fixed inset-x-0 bottom-0 h-[44vh] pointer-events-none z-0 flex items-end justify-center overflow-hidden"></div>
+  <div id="bg-weather" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+  <div id="confetti-layer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+  <!-- キャラクター選択画面 -->
+  <div id="select-screen" class="relative z-20 min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+    <div class="glass-card rounded-3xl p-5 sm:p-8 max-w-4xl w-full">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold mb-2">
+          <span id="select-env-badge">🌸 春・昼・晴れ</span>
+          <span>•</span>
+          <span id="select-rank-badge">Lv.1 たまごスピーカー</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">
+          だれと英語でお話しする？
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">
+          5ひきのふわふわパートナーから選んでね！声だけで楽しく英会話できるよ。
+        </p>
+      </div>
+
+      <div id="character-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
+        <!-- JSで5キャラクターカードを生成 -->
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-200/80">
+        <div class="flex items-center gap-3 text-sm text-slate-600">
+          <span>累計語数: <strong id="select-total-words" class="text-indigo-600 text-base">0</strong> 語</span>
+          <span class="text-slate-300">|</span>
+          <span>会話回数: <strong id="select-total-turns" class="text-pink-600 text-base">0</strong> 回</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="open-settings-from-select" class="px-4 py-2 rounded-full bg-white/80 hover:bg-white text-slate-700 text-sm font-bold border border-slate-200 transition shadow-sm">
+            ⚙️ API設定
+          </button>
+          <button id="start-chat-btn" class="px-7 py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-amber-500 hover:from-pink-600 hover:to-amber-600 text-white font-extrabold text-base shadow-lg transition transform hover:scale-105 active:scale-95">
+            この子と話す！
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- メイン会話画面 -->
+  <div id="chat-screen" class="hidden relative z-20 min-h-screen flex flex-col justify-between p-3 sm:p-5 max-w-4xl mx-auto">
+
+    <!-- 上部ヘッダー（環境・シーン・ランク・操作ボタン） -->
+    <header class="glass-card rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="back-to-select-btn" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+          ← キャラ変更
+        </button>
+        <div id="env-badge" class="px-3 py-1 rounded-full bg-sky-100/90 text-sky-800 text-xs font-bold flex items-center gap-1"></div>
+        <div id="scene-badge" class="px-3 py-1 rounded-full bg-emerald-100/90 text-emerald-800 text-xs font-bold flex items-center gap-1"></div>
+        <button id="random-scene-btn" title="別の場所へお出かけ" class="px-2.5 py-1 rounded-full bg-white hover:bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold transition">
+          🔀 場所チェンジ
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- ランク＆語数バー -->
+        <button id="open-rank-btn" class="flex items-center gap-2 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-full px-3 py-1 transition text-left">
+          <span id="rank-icon" class="text-base">🥚</span>
+          <div>
+            <div class="flex items-center gap-1.5 text-[11px] font-extrabold text-indigo-800 leading-none">
+              <span id="rank-name">たまご</span>
+              <span id="total-words-label" class="text-indigo-600">0語</span>
+            </div>
+            <div class="w-16 sm:w-20 h-1.5 bg-indigo-200 rounded-full mt-1 overflow-hidden">
+              <div id="rank-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-pink-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </button>
+
+        <button id="open-history-btn" class="p-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-sm shadow-sm transition" title="会話の記録">
+          📖
+        </button>
+        <button id="open-settings-btn" class="p-2 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-sm shadow-sm transition" title="設定">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- 生徒がキャラクターの質問を入力できる欄 -->
+    <div class="glass-card rounded-2xl px-3.5 py-2.5 mt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+      <div class="flex items-center gap-1.5 text-xs font-extrabold text-pink-700 shrink-0">
+        <span>💬 キャラからの質問:</span>
+      </div>
+      <input
+        id="custom-question-input"
+        type="text"
+        placeholder="例: What did you do today? / 今日の朝ごはんは何を食べた？"
+        class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 bg-white/95 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-pink-400"
+      />
+      <button
+        id="apply-custom-question-btn"
+        class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-pink-500 hover:from-indigo-600 hover:to-pink-600 text-white text-xs font-extrabold shadow-sm transition shrink-0"
+      >
+        質問をセット
+      </button>
+    </div>
+
+    <!-- 中央：キャラクター & 吹き出しエリア -->
+    <main class="flex-1 flex flex-col items-center justify-center my-2 sm:my-3 relative">
+
+      <!-- キャラクターの英語セリフ吹き出し -->
+      <div class="glass-card rounded-3xl p-4 sm:p-5 max-w-xl w-full relative mb-2 sm:mb-4 transition-all">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-1">
+              <span id="char-name-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700">モコ</span>
+              <span id="expression-label" class="text-[11px] font-bold text-slate-500">😊 ふつう</span>
+            </div>
+            <p id="ai-english-text" class="font-en text-lg sm:text-xl font-bold text-slate-800 leading-snug">
+              Hi! Nice to meet you! Let's talk in English!
+            </p>
+            <!-- 日本語訳（初期状態は非表示） -->
+            <div id="ai-ja-container" class="hidden mt-2 pt-2 border-t border-slate-200/80">
+              <p id="ai-ja-text" class="text-sm text-slate-600 font-medium">
+                やあ！はじめまして！英語で楽しくお話ししようね！
+              </p>
+            </div>
+          </div>
+
+          <button id="speak-again-btn" class="shrink-0 p-2.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 transition shadow-sm" title="もう一度きく">
+            🔊
+          </button>
+        </div>
+
+        <div class="mt-2.5 flex items-center justify-between gap-2">
+          <button id="toggle-ja-btn" class="px-3 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition flex items-center gap-1">
+            👀 日本語を見る
+          </button>
+          <span id="status-hint" class="text-[11px] font-bold text-slate-400"></span>
+        </div>
+
+        <!-- 吹き出しのしっぽ -->
+        <div class="w-4 h-4 bg-white/85 border-r-2 border-b-2 border-white rotate-45 absolute -bottom-2.5 left-1/2 -translate-x-1/2"></div>
+      </div>
+
+      <!-- キャラクターSVG本体とエフェクト -->
+      <div class="relative flex items-center justify-center w-56 h-52 sm:w-64 sm:h-60">
+        <div id="fx-layer" class="absolute inset-0 pointer-events-none z-20 flex items-center justify-center"></div>
+        <div id="character-stage" class="w-52 h-52 sm:w-60 sm:h-60 anim-normal cursor-pointer transition-transform active:scale-95" title="タップして応援してもらう">
+          <!-- JSで選択キャラのSVGを挿入 -->
+        </div>
+      </div>
+
+      <!-- 生徒の発話文字起こしエリア -->
+      <div class="w-full max-w-xl mt-1">
+        <div class="glass-card rounded-2xl px-4 py-2.5 min-h-[54px] flex items-center justify-between gap-3">
+          <div class="flex-1">
+            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">あなたの英語（文字起こし）</div>
+            <p id="user-transcript" class="font-en text-sm sm:text-base font-bold text-slate-700 min-h-[22px]">
+              下のマイクボタンを押して話してね 🎤
+            </p>
+          </div>
+          <div id="turn-word-badge" class="hidden shrink-0 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold">
+            +0 words
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 下部コントロール（テキスト入力欄なし・マイク専用UI） -->
+    <footer class="flex flex-col items-center justify-center pb-1 sm:pb-2 gap-2">
+      <div class="flex items-center gap-4">
+        <button id="mic-btn" class="relative z-10 flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold text-base sm:text-lg shadow-xl transition transform hover:scale-105 active:scale-95">
+          <span id="mic-icon" class="text-2xl">🎤</span>
+          <span id="mic-label">英語で話す</span>
+        </button>
+      </div>
+      <p id="mic-error" class="hidden text-xs font-bold text-rose-700 bg-rose-100/95 px-3 py-1 rounded-full shadow-sm"></p>
+      <p id="api-mode-badge" class="text-[11px] font-bold text-slate-700/80 bg-white/60 px-3 py-0.5 rounded-full">
+        デモ応答モード（⚙️でGemini APIキーを設定すると本格的なAI会話になります）
+      </p>
+    </footer>
+  </div>
+
+  <!-- 会話記録モーダル -->
+  <div id="history-modal" class="hidden fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-lg w-full max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-800">📖 会話のきろく</h2>
+          <p id="history-summary" class="text-xs text-slate-500 font-bold">累計 0 語 / 0 ターン</p>
+        </div>
+        <button id="close-history-btn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+      <div id="history-list" class="p-4 overflow-y-auto space-y-3 flex-1 text-sm"></div>
+      <div class="p-3 border-t border-slate-200 flex justify-between items-center bg-slate-50/70">
+        <button id="clear-history-btn" class="text-xs font-bold text-rose-600 hover:underline">記録をリセット</button>
+        <button id="close-history-btn-2" class="px-4 py-1.5 rounded-full bg-slate-800 text-white text-xs font-bold">とじる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ランク詳細モーダル -->
+  <div id="rank-modal" class="hidden fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-extrabold text-slate-800">🏆 ランク＆ごほうび</h2>
+        <button id="close-rank-btn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+      <div id="rank-detail-list" class="space-y-2 mb-4"></div>
+      <p class="text-xs text-slate-500 text-center">英語をたくさん話すほど語数がたまってランクアップ！</p>
+    </div>
+  </div>
+
+  <!-- ランクアップ祝福モーダル -->
+  <div id="rankup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center animate-bounce">
+      <div class="text-5xl mb-2" id="rankup-icon">🎉</div>
+      <h2 class="text-2xl font-extrabold text-amber-600 mb-1">RANK UP!</h2>
+      <p id="rankup-title" class="text-lg font-extrabold text-slate-800 mb-2">Lv.2 ひよこスピーカー</p>
+      <p class="text-sm text-slate-600 mb-4">たくさん英語を話せたね！その調子だよ！</p>
+      <button id="close-rankup-btn" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-500 to-pink-500 text-white font-extrabold shadow-md">
+        やったー！
+      </button>
+    </div>
+  </div>
+
+  <!-- API設定モーダル -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-extrabold text-slate-800">⚙️ 設定</h2>
+        <button id="close-settings-btn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">Gemini APIキー（任意）</label>
+          <input id="api-key-input" type="password" placeholder="AIza..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
+          <p class="text-[11px] text-slate-500 mt-1">
+            キーはこのブラウザ（localStorage）にのみ保存されます。未入力でもデモモードですぐに試せます。
+          </p>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">天気の手動テスト（確認用）</label>
+          <div class="flex flex-wrap gap-1.5" id="weather-test-btns">
+            <button data-weather="auto" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">自動</button>
+            <button data-weather="sunny" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">☀️ 晴れ</button>
+            <button data-weather="cloudy" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">☁️ くもり</button>
+            <button data-weather="rainy" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800">🌧️ 雨</button>
+            <button data-weather="snowy" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">❄️ 雪</button>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="save-settings-btn" class="px-5 py-2 rounded-full bg-gradient-to-r from-indigo-500 to-pink-500 text-white text-sm font-extrabold shadow">
+            保存する
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. データ定義（5キャラクター・6シーン・5段階ランク）
+    // =========================================================================
+    const CHARACTERS = [
+      {
+        id: 'moco',
+        name: 'モコ',
+        animal: 'ひつじ',
+        personality: 'やさしくて褒め上手なふわふわ羊',
+        pitch: 1.25,
+        rate: 0.96,
+        color: '#f472b6',
+        badgeBg: 'bg-pink-100 text-pink-700',
+        greeting: {
+          en: "Hi! I'm Moco! Let's enjoy talking in English together!",
+          ja: "やあ！ぼくはモコだよ！一緒に楽しく英語でお話ししようね！"
+        },
+        personaPrompt: "You are Moco, a fluffy, gentle, and super encouraging sheep plushie who loves praising high school students."
+      },
+      {
+        id: 'pochi',
+        name: 'ポチ',
+        animal: 'しばいぬ',
+        personality: '元気いっぱいでフレンドリーな柴犬',
+        pitch: 1.05,
+        rate: 1.02,
+        color: '#f59e0b',
+        badgeBg: 'bg-amber-100 text-amber-800',
+        greeting: {
+          en: "Woof! I'm Pochi! Ready for a fun English chat?",
+          ja: "ワン！ぼくはポチだよ！楽しい英会話の準備はできた？"
+        },
+        personaPrompt: "You are Pochi, an energetic, cheerful, and friendly Shiba Inu plushie."
+      },
+      {
+        id: 'luna',
+        name: 'ルナ',
+        animal: 'うさぎ',
+        personality: 'おっとり親切で聞き上手なうさぎ',
+        pitch: 1.38,
+        rate: 0.94,
+        color: '#c084fc',
+        badgeBg: 'bg-purple-100 text-purple-700',
+        greeting: {
+          en: "Hello! I'm Luna. Take your time and speak with me!",
+          ja: "こんにちは！わたしはルナだよ。ゆっくりでいいからお話ししてね！"
+        },
+        personaPrompt: "You are Luna, a calm, kind, and supportive bunny plushie."
+      },
+      {
+        id: 'tama',
+        name: 'タマ',
+        animal: 'ねこ',
+        personality: 'おだやかで頼れるもこもこ猫',
+        pitch: 1.15,
+        rate: 0.94,
+        color: '#64748b',
+        badgeBg: 'bg-slate-200 text-slate-800',
+        greeting: {
+          en: "Meow! I'm Tama. Don't worry about mistakes, let's chat!",
+          ja: "ニャー！ぼくはタマだよ。まちがいを気にせずお話ししようね！"
+        },
+        personaPrompt: "You are Tama, a warm, relaxed, and reliable fluffy cat plushie."
+      },
+      {
+        id: 'piyo',
+        name: 'ピヨ',
+        animal: 'ひよこ',
+        personality: '好奇心おうせいで明るいひよこ',
+        pitch: 1.48,
+        rate: 1.04,
+        color: '#eab308',
+        badgeBg: 'bg-yellow-100 text-yellow-800',
+        greeting: {
+          en: "Cheep cheep! I'm Piyo! Tell me about your day!",
+          ja: "ピヨピヨ！ぼくはピヨだよ！今日のことを教えてね！"
+        },
+        personaPrompt: "You are Piyo, a curious, bright, and adorable little chick plushie."
+      }
+    ];
+
+    const SCENES = [
+      { id: 'city', name: '街中・カフェ通り', icon: '🏙️', en: 'in the busy city street near a cafe' },
+      { id: 'beach', name: '海辺', icon: '🏖️', en: 'at the sunny beach by the ocean' },
+      { id: 'river', name: '川辺・土手', icon: '🏞️', en: 'by the peaceful riverside park' },
+      { id: 'mall', name: 'ショッピングモール', icon: '🛍️', en: 'at the shopping mall' },
+      { id: 'cinema', name: '映画館', icon: '🎬', en: 'in front of the movie theater' },
+      { id: 'bbq', name: 'バーベキュー場', icon: '🍖', en: 'at an outdoor barbecue party' }
+    ];
+
+    const RANKS = [
+      { level: 1, name: 'たまご', minWords: 0, icon: '🥚', desc: 'はじめの一歩！' },
+      { level: 2, name: 'ひよこ', minWords: 20, icon: '🐣', desc: '20語クリア！英語に慣れてきたね' },
+      { level: 3, name: 'たびびと', minWords: 60, icon: '🎒', desc: '60語クリア！会話が広がってきたよ' },
+      { level: 4, name: 'エース', minWords: 120, icon: '🌟', desc: '120語クリア！とても上手に話せてる！' },
+      { level: 5, name: 'マスター', minWords: 220, icon: '👑', desc: '220語クリア！英語ペラペラマスター！' }
+    ];
+
+    const EXPRESSION_META = {
+      normal: { label: '😊 ふつう', fx: '' },
+      happy: { label: '🥰 うれしい！', fx: '✨💖🎵' },
+      thinking: { label: '🤔 うーん？', fx: '💭❓' },
+      encouraging: { label: '📣 おうえん！', fx: '🌟👏🍀' }
+    };
+
+    // =========================================================================
+    // 2. 状態管理・localStorage
+    // =========================================================================
+    const STORAGE_KEY = 'fluffy_english_mate_v2';
+    let state = {
+      selectedCharId: 'moco',
+      apiKey: '',
+      totalWords: 0,
+      history: [],
+      customQuestion: '',
+      scene: SCENES[0],
+      season: 'spring',
+      timeOfDay: 'day',
+      weather: 'sunny',
+      manualWeather: 'auto',
+      expression: 'normal',
+      isListening: false,
+      isSpeaking: false,
+      isJaVisible: false,
+      lastAiEn: '',
+      lastAiJa: ''
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          state.selectedCharId = saved.selectedCharId === 'kumata' ? 'tama' : (saved.selectedCharId || 'moco');
+          state.apiKey = saved.apiKey || '';
+          state.totalWords = Number(saved.totalWords) || 0;
+          state.history = Array.isArray(saved.history) ? saved.history : [];
+          state.customQuestion = saved.customQuestion || '';
+        }
+      } catch (e) {
+        console.warn('localStorage load failed', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          selectedCharId: state.selectedCharId,
+          apiKey: state.apiKey,
+          totalWords: state.totalWords,
+          history: state.history.slice(-80),
+          customQuestion: state.customQuestion
+        }));
+      } catch (e) {
+        console.warn('localStorage save failed', e);
+      }
+    }
+
+    function getCurrentChar() {
+      return CHARACTERS.find(c => c.id === state.selectedCharId) || CHARACTERS[0];
+    }
+
+    function getRankInfo(words) {
+      let current = RANKS[0];
+      let next = RANKS[1] || null;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (words >= RANKS[i].minWords) {
+          current = RANKS[i];
+          next = RANKS[i + 1] || null;
+        }
+      }
+      const progress = next
+        ? Math.min(100, Math.round(((words - current.minWords) / (next.minWords - current.minWords)) * 100))
+        : 100;
+      return { current, next, progress };
+    }
+
+    // =========================================================================
+    // 3. キャラクターSVG描画（モコは修正前のデザイン・クマタは猫のタマに変更）
+    // =========================================================================
+    function renderCharacterSVG(charId, expression, isTalking) {
+      const eyeMarkup = (() => {
+        if (expression === 'happy') {
+          return `
+            <path d="M84 102 Q92 92 100 102" fill="none" stroke="#3b2f2f" stroke-width="5" stroke-linecap="round"/>
+            <path d="M120 102 Q128 92 136 102" fill="none" stroke="#3b2f2f" stroke-width="5" stroke-linecap="round"/>
+          `;
+        }
+        if (expression === 'thinking') {
+          return `
+            <g class="eye-blink">
+              <circle cx="92" cy="99" r="7" fill="#3b2f2f"/>
+              <circle cx="90" cy="96" r="2.2" fill="#fff"/>
+              <circle cx="128" cy="101" r="7" fill="#3b2f2f"/>
+              <circle cx="126" cy="98" r="2.2" fill="#fff"/>
+            </g>
+            <path d="M84 87 Q92 82 100 88" fill="none" stroke="#3b2f2f" stroke-width="3" stroke-linecap="round"/>
+          `;
+        }
+        if (expression === 'encouraging') {
+          return `
+            <g class="eye-blink">
+              <circle cx="92" cy="100" r="7.5" fill="#3b2f2f"/>
+              <circle cx="94" cy="97" r="2.8" fill="#fff"/>
+              <circle cx="128" cy="100" r="7.5" fill="#3b2f2f"/>
+              <circle cx="130" cy="97" r="2.8" fill="#fff"/>
+            </g>
+          `;
+        }
+        return `
+          <g class="eye-blink">
+            <circle cx="92" cy="101" r="7" fill="#3b2f2f"/>
+            <circle cx="94" cy="98" r="2.5" fill="#fff"/>
+            <circle cx="128" cy="101" r="7" fill="#3b2f2f"/>
+            <circle cx="130" cy="98" r="2.5" fill="#fff"/>
+          </g>
+        `;
+      })();
+
+      const mouthMarkup = (() => {
+        if (isTalking) {
+          return `<ellipse class="mouth-talking" cx="110" cy="123" rx="8" ry="7" fill="#fb7185" stroke="#3b2f2f" stroke-width="2.5"/>`;
+        }
+        if (expression === 'happy') {
+          return `<path d="M98 119 Q110 133 122 119 Z" fill="#fb7185" stroke="#3b2f2f" stroke-width="2.5" stroke-linejoin="round"/>`;
+        }
+        if (expression === 'thinking') {
+          return `<path d="M104 123 Q110 119 116 123" fill="none" stroke="#3b2f2f" stroke-width="3.2" stroke-linecap="round"/>`;
+        }
+        if (expression === 'encouraging') {
+          return `<path d="M99 120 Q110 130 121 120" fill="none" stroke="#3b2f2f" stroke-width="3.5" stroke-linecap="round"/>`;
+        }
+        return `<path d="M101 120 Q110 127 119 120" fill="none" stroke="#3b2f2f" stroke-width="3.2" stroke-linecap="round"/>`;
+      })();
+
+      const cheeks = `
+        <ellipse cx="77" cy="116" rx="${expression === 'happy' ? 11 : 9}" ry="${expression === 'happy' ? 7 : 5.5}" fill="#fda4af" opacity="${expression === 'happy' ? '0.85' : '0.6'}"/>
+        <ellipse cx="143" cy="116" rx="${expression === 'happy' ? 11 : 9}" ry="${expression === 'happy' ? 7 : 5.5}" fill="#fda4af" opacity="${expression === 'happy' ? '0.85' : '0.6'}"/>
+      `;
+
+      // モコ（ひつじ：修正前のデザイン）
+      if (charId === 'moco') {
+        return `
+          <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-xl">
+            <ellipse cx="110" cy="198" rx="58" ry="12" fill="rgba(0,0,0,0.12)"/>
+            <!-- 耳 -->
+            <ellipse cx="52" cy="98" rx="22" ry="12" transform="rotate(-18 52 98)" fill="#f8e1d4" stroke="#e2b9a5" stroke-width="3"/>
+            <ellipse cx="168" cy="98" rx="22" ry="12" transform="rotate(18 168 98)" fill="#f8e1d4" stroke="#e2b9a5" stroke-width="3"/>
+            <!-- もこもこ体 -->
+            <g fill="#fffdf9" stroke="#e5dccf" stroke-width="3">
+              <circle cx="110" cy="145" r="46"/>
+              <circle cx="72" cy="138" r="24"/>
+              <circle cx="148" cy="138" r="24"/>
+              <circle cx="80" cy="172" r="20"/>
+              <circle cx="140" cy="172" r="20"/>
+              <!-- 頭のもこもこ -->
+              <circle cx="110" cy="92" r="50"/>
+              <circle cx="72" cy="64" r="22"/>
+              <circle cx="110" cy="50" r="25"/>
+              <circle cx="148" cy="64" r="22"/>
+              <circle cx="58" cy="100" r="18"/>
+              <circle cx="162" cy="100" r="18"/>
+            </g>
+            <!-- 顔 -->
+            <ellipse cx="110" cy="108" rx="44" ry="34" fill="#fff1e6"/>
+            ${cheeks}
+            ${eyeMarkup}
+            <path d="M107 111 L113 111 L110 115 Z" fill="#f472b6"/>
+            ${mouthMarkup}
+            <!-- 手 -->
+            <ellipse cx="70" cy="158" rx="13" ry="10" transform="rotate(20 70 158)" fill="#fff1e6" stroke="#e2b9a5" stroke-width="2.5"/>
+            <ellipse cx="150" cy="158" rx="13" ry="10" transform="rotate(-20 150 158)" fill="#fff1e6" stroke="#e2b9a5" stroke-width="2.5"/>
+            <!-- リボン -->
+            <path d="M97 148 Q110 154 123 148" fill="none" stroke="#f472b6" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="110" cy="150" r="5" fill="#fb7185"/>
+          </svg>
+        `;
+      }
+
+      // ポチ（しばいぬ）
+      if (charId === 'pochi') {
+        return `
+          <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-xl">
+            <ellipse cx="110" cy="198" rx="58" ry="12" fill="rgba(0,0,0,0.12)"/>
+            <circle cx="156" cy="162" r="16" fill="#f59e0b" stroke="#d97706" stroke-width="3"/>
+            <ellipse cx="110" cy="152" rx="48" ry="40" fill="#f59e0b" stroke="#d97706" stroke-width="3"/>
+            <ellipse cx="110" cy="158" rx="31" ry="28" fill="#fef3c7"/>
+            <path d="M62 82 L50 38 L92 60 Z" fill="#f59e0b" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M66 74 L58 49 L84 62 Z" fill="#fcd34d"/>
+            <path d="M158 82 L170 38 L128 60 Z" fill="#f59e0b" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M154 74 L162 49 L136 62 Z" fill="#fcd34d"/>
+            <ellipse cx="110" cy="100" rx="54" ry="46" fill="#f59e0b" stroke="#d97706" stroke-width="3"/>
+            <ellipse cx="90" cy="83" rx="6" ry="4" fill="#fef3c7"/>
+            <ellipse cx="130" cy="83" rx="6" ry="4" fill="#fef3c7"/>
+            <ellipse cx="110" cy="116" rx="36" ry="24" fill="#fef3c7"/>
+            ${cheeks}
+            ${eyeMarkup}
+            <ellipse cx="110" cy="112" rx="6" ry="4.5" fill="#3b2f2f"/>
+            ${mouthMarkup}
+            <path d="M84 140 Q110 148 136 140" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="110" cy="145" r="6" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+          </svg>
+        `;
+      }
+
+      // ルナ（うさぎ）
+      if (charId === 'luna') {
+        return `
+          <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-xl">
+            <ellipse cx="110" cy="198" rx="56" ry="12" fill="rgba(0,0,0,0.12)"/>
+            <ellipse cx="82" cy="48" rx="16" ry="38" transform="rotate(-10 82 48)" fill="#f3e8ff" stroke="#d8b4fe" stroke-width="3"/>
+            <ellipse cx="82" cy="50" rx="8" ry="26" transform="rotate(-10 82 50)" fill="#f9a8d4"/>
+            <ellipse cx="138" cy="48" rx="16" ry="38" transform="rotate(10 138 48)" fill="#f3e8ff" stroke="#d8b4fe" stroke-width="3"/>
+            <ellipse cx="138" cy="50" rx="8" ry="26" transform="rotate(10 138 50)" fill="#f9a8d4"/>
+            <ellipse cx="110" cy="156" rx="44" ry="38" fill="#f3e8ff" stroke="#d8b4fe" stroke-width="3"/>
+            <ellipse cx="110" cy="160" rx="28" ry="24" fill="#ffffff"/>
+            <ellipse cx="110" cy="105" rx="52" ry="44" fill="#f3e8ff" stroke="#d8b4fe" stroke-width="3"/>
+            ${cheeks}
+            ${eyeMarkup}
+            <path d="M106 111 Q110 116 114 111" fill="#f472b6"/>
+            ${mouthMarkup}
+            <circle cx="110" cy="144" r="5" fill="#c084fc"/>
+            <path d="M105 144 L94 138 L94 150 Z" fill="#c084fc"/>
+            <path d="M115 144 L126 138 L126 150 Z" fill="#c084fc"/>
+          </svg>
+        `;
+      }
+
+      // タマ（ねこ）
+      if (charId === 'tama') {
+        return `
+          <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-xl">
+            <ellipse cx="110" cy="198" rx="58" ry="12" fill="rgba(0,0,0,0.12)"/>
+            <!-- しっぽ -->
+            <path d="M150 168 Q188 156 184 122 Q182 110 172 116" fill="none" stroke="#94a3b8" stroke-width="14" stroke-linecap="round"/>
+            <!-- 体 -->
+            <ellipse cx="110" cy="154" rx="48" ry="39" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/>
+            <ellipse cx="110" cy="160" rx="30" ry="25" fill="#ffffff"/>
+            <!-- ネコ耳 -->
+            <path d="M62 84 L54 34 L94 60 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M68 74 L63 47 L86 62 Z" fill="#fbcfe8"/>
+            <path d="M158 84 L166 34 L126 60 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M152 74 L157 47 L134 62 Z" fill="#fbcfe8"/>
+            <!-- 頭 -->
+            <ellipse cx="110" cy="102" rx="54" ry="44" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/>
+            <!-- おでこのしま模様 -->
+            <path d="M98 63 Q100 72 98 76" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+            <path d="M110 60 L110 77" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+            <path d="M122 63 Q120 72 122 76" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+            <!-- 口まわり -->
+            <ellipse cx="110" cy="116" rx="28" ry="18" fill="#ffffff"/>
+            ${cheeks}
+            ${eyeMarkup}
+            <!-- ひげ -->
+            <path d="M46 108 L68 112 M44 118 L66 118" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M174 108 L152 112 M176 118 L154 118" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M106 110 L114 110 L110 115 Z" fill="#f472b6"/>
+            ${mouthMarkup}
+            <!-- 首輪＆鈴 -->
+            <path d="M80 140 Q110 149 140 140" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="110" cy="147" r="7" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+          </svg>
+        `;
+      }
+
+      // ピヨ（ひよこ）
+      return `
+        <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-xl">
+          <ellipse cx="110" cy="198" rx="52" ry="11" fill="rgba(0,0,0,0.12)"/>
+          <path d="M104 48 Q100 28 112 36 Q116 24 122 44" fill="#facc15" stroke="#ca8a04" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="92" cy="190" rx="12" ry="6" fill="#f97316"/>
+          <ellipse cx="128" cy="190" rx="12" ry="6" fill="#f97316"/>
+          <ellipse cx="52" cy="134" rx="16" ry="26" transform="rotate(24 52 134)" fill="#fde047" stroke="#ca8a04" stroke-width="3"/>
+          <ellipse cx="168" cy="134" rx="16" ry="26" transform="rotate(-24 168 134)" fill="#fde047" stroke="#ca8a04" stroke-width="3"/>
+          <ellipse cx="110" cy="118" rx="58" ry="66" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/>
+          <ellipse cx="110" cy="144" rx="36" ry="30" fill="#fef9c3"/>
+          ${cheeks}
+          ${eyeMarkup}
+          <path d="M98 114 Q110 106 122 114 Q110 128 98 114 Z" fill="#f97316" stroke="#c2410c" stroke-width="2"/>
+          ${isTalking ? `<ellipse class="mouth-talking" cx="110" cy="118" rx="7" ry="5" fill="#fb7185"/>` : ''}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 4. 季節・時間帯・天気＆高校生向けランダム背景
+    // =========================================================================
+    function detectEnvironment() {
+      const now = new Date();
+      const month = now.getMonth() + 1;
+      const hour = now.getHours();
+
+      const season = (month >= 3 && month <= 5) ? 'spring'
+        : (month >= 6 && month <= 8) ? 'summer'
+        : (month >= 9 && month <= 11) ? 'autumn'
+        : 'winter';
+
+      const timeOfDay = (hour >= 5 && hour < 10) ? 'morning'
+        : (hour >= 10 && hour < 16) ? 'day'
+        : (hour >= 16 && hour < 19) ? 'evening'
+        : 'night';
+
+      let weather = state.manualWeather;
+      if (weather === 'auto') {
+        const pool = season === 'winter'
+          ? ['sunny', 'sunny', 'cloudy', 'snowy']
+          : ['sunny', 'sunny', 'cloudy', 'rainy'];
+        weather = pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      state.season = season;
+      state.timeOfDay = timeOfDay;
+      state.weather = weather;
+      state.scene = SCENES[Math.floor(Math.random() * SCENES.length)];
+    }
+
+    function applyBackground() {
+      const sky = document.getElementById('bg-sky');
+      const celestial = document.getElementById('bg-celestial');
+      const clouds = document.getElementById('bg-clouds');
+      const weatherLayer = document.getElementById('bg-weather');
+      const sceneLayer = document.getElementById('bg-scene');
+
+      const skyMap = {
+        morning: 'linear-gradient(180deg, #7dd3fc 0%, #bae6fd 50%, #fef3c7 100%)',
+        day: 'linear-gradient(180deg, #38bdf8 0%, #bae6fd 60%, #e0f2fe 100%)',
+        evening: 'linear-gradient(180deg, #7c3aed 0%, #fb7185 45%, #fdba74 100%)',
+        night: 'linear-gradient(180deg, #0f172a 0%, #1e293b 55%, #334155 100%)'
+      };
+      sky.style.background = state.weather === 'rainy'
+        ? 'linear-gradient(180deg, #475569 0%, #64748b 55%, #94a3b8 100%)'
+        : skyMap[state.timeOfDay];
+
+      celestial.innerHTML = '';
+      if (state.timeOfDay === 'night') {
+        celestial.innerHTML += `<div style="position:absolute;top:9%;right:12%;width:58px;height:58px;border-radius:50%;background:#fef08a;box-shadow:0 0 36px #fef08a;"></div>`;
+        for (let i = 0; i < 24; i++) {
+          const left = Math.random() * 100;
+          const top = Math.random() * 45;
+          const size = 2 + Math.random() * 3;
+          celestial.innerHTML += `<div style="position:absolute;left:${left}%;top:${top}%;width:${size}px;height:${size}px;border-radius:50%;background:#fff;animation:twinkle ${2 + Math.random()*3}s infinite;"></div>`;
+        }
+      } else if (state.weather !== 'rainy') {
+        const sunColor = state.timeOfDay === 'evening' ? '#fb923c' : '#fde047';
+        const sunTop = state.timeOfDay === 'evening' ? '34%' : '10%';
+        celestial.innerHTML += `<div style="position:absolute;top:${sunTop};right:12%;width:72px;height:72px;border-radius:50%;background:${sunColor};box-shadow:0 0 48px ${sunColor};"></div>`;
+      }
+
+      clouds.innerHTML = '';
+      const cloudCount = state.weather === 'cloudy' || state.weather === 'rainy' ? 5 : 2;
+      const cloudColor = state.weather === 'rainy' ? 'rgba(203,213,225,0.75)' : 'rgba(255,255,255,0.78)';
+      for (let i = 0; i < cloudCount; i++) {
+        clouds.innerHTML += `
+          <div style="position:absolute;top:${8 + i*9}%;width:${110 + i*22}px;height:${38 + i*6}px;border-radius:999px;background:${cloudColor};animation:floatCloud ${26 + i*8}s linear infinite;animation-delay:-${i*6}s;"></div>
+        `;
+      }
+
+      weatherLayer.innerHTML = '';
+      if (state.weather === 'rainy') {
+        for (let i = 0; i < 45; i++) {
+          weatherLayer.innerHTML += `<div style="position:absolute;left:${Math.random()*100}%;top:-20px;width:2px;height:18px;background:rgba(224,242,254,0.8);animation:rainFall ${0.7 + Math.random()*0.6}s linear infinite;animation-delay:${Math.random()}s;"></div>`;
+        }
+      } else if (state.weather === 'snowy') {
+        for (let i = 0; i < 32; i++) {
+          const s = 5 + Math.random() * 6;
+          weatherLayer.innerHTML += `<div style="position:absolute;left:${Math.random()*100}%;top:-12px;width:${s}px;height:${s}px;border-radius:50%;background:#fff;animation:snowFall ${4 + Math.random()*4}s linear infinite;animation-delay:${Math.random()*4}s;"></div>`;
+        }
+      } else if (state.season === 'spring' && state.weather === 'sunny') {
+        for (let i = 0; i < 16; i++) {
+          weatherLayer.innerHTML += `<div style="position:absolute;left:${Math.random()*100}%;top:-12px;width:10px;height:7px;border-radius:50% 0 50% 50%;background:#fbcfe8;animation:petalFall ${6 + Math.random()*5}s linear infinite;animation-delay:${Math.random()*5}s;"></div>`;
+        }
+      }
+
+      sceneLayer.innerHTML = getSceneSVG(state.scene.id);
+
+      const seasonJa = { spring: '🌸 春', summer: '🌻 夏', autumn: '🍁 秋', winter: '⛄ 冬' }[state.season];
+      const timeJa = { morning: '朝', day: '昼', evening: '夕方', night: '夜' }[state.timeOfDay];
+      const weatherJa = { sunny: '晴れ', cloudy: 'くもり', rainy: '雨', snowy: '雪' }[state.weather];
+      const envText = `${seasonJa}・${timeJa}・${weatherJa}`;
+      document.getElementById('env-badge').textContent = envText;
+      document.getElementById('select-env-badge').textContent = envText;
+      document.getElementById('scene-badge').textContent = `${state.scene.icon} ${state.scene.name}`;
+    }
+
+    function getSceneSVG(sceneId) {
+      if (sceneId === 'beach') {
+        return `<svg viewBox="0 0 1200 260" preserveAspectRatio="none" class="w-full h-full">
+          <rect x="0" y="90" width="1200" height="90" fill="#0284c7" opacity="0.85"/>
+          <path d="M0 165 Q300 140 600 165 T1200 165 L1200 260 L0 260 Z" fill="#fde68a"/>
+          <path d="M0 140 Q180 120 360 140 T720 140 T1200 140" fill="none" stroke="#fff" stroke-width="5" opacity="0.7"/>
+        </svg>`;
+      }
+      if (sceneId === 'river') {
+        return `<svg viewBox="0 0 1200 260" preserveAspectRatio="none" class="w-full h-full">
+          <path d="M0 120 Q400 95 800 120 T1200 115 L1200 260 L0 260 Z" fill="#4ade80" opacity="0.9"/>
+          <path d="M0 165 Q450 145 900 175 T1200 165 L1200 215 L0 215 Z" fill="#38bdf8" opacity="0.9"/>
+        </svg>`;
+      }
+      if (sceneId === 'mall') {
+        return `<svg viewBox="0 0 1200 260" preserveAspectRatio="none" class="w-full h-full">
+          <rect x="0" y="175" width="1200" height="85" fill="#e2e8f0"/>
+          <rect x="120" y="65" width="320" height="115" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="4"/>
+          <rect x="490" y="45" width="260" height="135" rx="8" fill="#fce7f3" stroke="#ec4899" stroke-width="4"/>
+          <rect x="800" y="75" width="280" height="105" rx="8" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="4"/>
+        </svg>`;
+      }
+      if (sceneId === 'cinema') {
+        return `<svg viewBox="0 0 1200 260" preserveAspectRatio="none" class="w-full h-full">
+          <rect x="0" y="185" width="1200" height="75" fill="#334155"/>
+          <rect x="240" y="55" width="720" height="130" rx="10" fill="#1e293b" stroke="#facc15" stroke-width="5"/>
+          <rect x="300" y="85" width="160" height="80" fill="#ef4444" opacity="0.7"/>
+          <rect x="520" y="85" width="160" height="80" fill="#3b82f6" opacity="0.7"/>
+          <rect x="740" y="85" width="160" height="80" fill="#f59e0b" opacity="0.7"/>
+        </svg>`;
+      }
+      if (sceneId === 'bbq') {
+        return `<svg viewBox="0 0 1200 260" preserveAspectRatio="none" class="w-full h-full">
+          <path d="M0 135 Q300 110 600 135 T1200 135 L1200 260 L0 260 Z" fill="#65a30d" opacity="0.92"/>
+          <polygon points="180,150 260,65 340,150" fill="#f97316"/>
+          <polygon points="860,155 950,70 1040,155" fill="#fb7185"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 1200 260" preserveAspectRatio="none" class="w-full h-full">
+        <rect x="0" y="185" width="1200" height="75" fill="#94a3b8"/>
+        <rect x="80" y="80" width="130" height="105" fill="#cbd5e1"/>
+        <rect x="240" y="45" width="160" height="140" fill="#e2e8f0"/>
+        <rect x="440" y="95" width="110" height="90" fill="#cbd5e1"/>
+        <rect x="650" y="55" width="180" height="130" fill="#e2e8f0"/>
+        <rect x="880" y="85" width="140" height="100" fill="#cbd5e1"/>
+        <rect x="1040" y="65" width="120" height="120" fill="#e2e8f0"/>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 5. UI更新・キャラクター選択・演出
+    // =========================================================================
+    function renderCharacterGrid() {
+      const grid = document.getElementById('character-grid');
+      grid.innerHTML = '';
+      CHARACTERS.forEach(c => {
+        const selected = c.id === state.selectedCharId;
+        const card = document.createElement('button');
+        card.className = `rounded-2xl p-3 border-2 transition flex flex-col items-center text-center ${
+          selected
+            ? 'border-pink-500 bg-pink-50/90 shadow-md scale-[1.03]'
+            : 'border-slate-200 bg-white/75 hover:bg-white'
+        }`;
+        card.innerHTML = `
+          <div class="w-24 h-24 sm:w-28 sm:h-28">${renderCharacterSVG(c.id, 'normal', false)}</div>
+          <div class="font-extrabold text-slate-800 text-sm sm:text-base mt-1">${c.name}</div>
+          <div class="text-[11px] font-bold text-slate-500">${c.animal}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">${c.personality}</div>
+        `;
+        card.addEventListener('click', () => {
+          state.selectedCharId = c.id;
+          saveState();
+          renderCharacterGrid();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function updateRankUI() {
+      const { current, progress } = getRankInfo(state.totalWords);
+      document.getElementById('rank-icon').textContent = current.icon;
+      document.getElementById('rank-name').textContent = `Lv.${current.level} ${current.name}`;
+      document.getElementById('total-words-label').textContent = `${state.totalWords}語`;
+      document.getElementById('rank-progress-bar').style.width = `${progress}%`;
+
+      document.getElementById('select-rank-badge').textContent = `${current.icon} Lv.${current.level} ${current.name}`;
+      document.getElementById('select-total-words').textContent = state.totalWords;
+      document.getElementById('select-total-turns').textContent = state.history.filter(h => h.role === 'user').length;
+    }
+
+    function setExpression(expr) {
+      state.expression = EXPRESSION_META[expr] ? expr : 'normal';
+      const stage = document.getElementById('character-stage');
+      stage.className = `w-52 h-52 sm:w-60 sm:h-60 cursor-pointer transition-transform active:scale-95 anim-${state.expression}`;
+      stage.innerHTML = renderCharacterSVG(state.selectedCharId, state.expression, state.isSpeaking);
+      document.getElementById('expression-label').textContent = EXPRESSION_META[state.expression].label;
+
+      const fx = EXPRESSION_META[state.expression].fx;
+      if (fx) {
+        const fxLayer = document.getElementById('fx-layer');
+        fxLayer.innerHTML = `<div class="text-3xl tracking-widest fx-float">${fx}</div>`;
+        setTimeout(() => { fxLayer.innerHTML = ''; }, 1700);
+      }
+    }
+
+    function setAiMessage(en, ja, expr = 'normal') {
+      state.lastAiEn = en;
+      state.lastAiJa = ja;
+      document.getElementById('ai-english-text').textContent = en;
+      document.getElementById('ai-ja-text').textContent = ja;
+      state.isJaVisible = false;
+      document.getElementById('ai-ja-container').classList.add('hidden');
+      document.getElementById('toggle-ja-btn').innerHTML = '👀 日本語を見る';
+      setExpression(expr);
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      const colors = ['#f472b6', '#facc15', '#38bdf8', '#4ade80', '#c084fc'];
+      for (let i = 0; i < 55; i++) {
+        const piece = document.createElement('div');
+        piece.style.cssText = `
+          position:absolute;
+          top:-16px;
+          left:${Math.random()*100}%;
+          width:${7 + Math.random()*7}px;
+          height:${10 + Math.random()*8}px;
+          background:${colors[i % colors.length]};
+          border-radius:2px;
+          animation:confettiFall ${2.2 + Math.random()*1.8}s linear forwards;
+          animation-delay:${Math.random()*0.6}s;
+        `;
+        layer.appendChild(piece);
+        setTimeout(() => piece.remove(), 4800);
+      }
+    }
+
+    // =========================================================================
+    // 6. 音声合成（読み上げ）＆音声認識（文字起こし）
+    // =========================================================================
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      const char = getCurrentChar();
+      utter.pitch = char.pitch;
+      utter.rate = char.rate;
+
+      utter.onstart = () => {
+        state.isSpeaking = true;
+        document.getElementById('character-stage').innerHTML =
+          renderCharacterSVG(state.selectedCharId, state.expression, true);
+      };
+      utter.onend = () => {
+        state.isSpeaking = false;
+        document.getElementById('character-stage').innerHTML =
+          renderCharacterSVG(state.selectedCharId, state.expression, false);
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        state.isListening = true;
+        document.getElementById('mic-btn').classList.add('mic-pulse');
+        document.getElementById('mic-label').textContent = 'きいてるよ...';
+        document.getElementById('mic-error').classList.add('hidden');
+        document.getElementById('user-transcript').textContent = 'Listening...';
+      };
+
+      recognition.onresult = (event) => {
+        let interim = '';
+        let finalText = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalText += transcript;
+          } else {
+            interim += transcript;
+          }
+        }
+        document.getElementById('user-transcript').textContent = finalText || interim;
+        if (finalText.trim()) {
+          handleUserSpokenText(finalText.trim());
+        }
+      };
+
+      recognition.onerror = (event) => {
+        const errEl = document.getElementById('mic-error');
+        errEl.textContent = `マイク認識エラー: ${event.error}（マイクの許可を確認してね）`;
+        errEl.classList.remove('hidden');
+      };
+
+      recognition.onend = () => {
+        state.isListening = false;
+        document.getElementById('mic-btn').classList.remove('mic-pulse');
+        document.getElementById('mic-label').textContent = '英語で話す';
+      };
+    }
+
+    // =========================================================================
+    // 7. 語数カウント・ランク判定・AI応答（カスタム質問対応）
+    // =========================================================================
+    function countEnglishWords(text) {
+      const matches = text.match(/[A-Za-z0-9']+/g);
+      return matches ? matches.length : 0;
+    }
+
+    async function applyCustomQuestion() {
+      const input = document.getElementById('custom-question-input');
+      const q = input.value.trim();
+      if (!q) return;
+
+      state.customQuestion = q;
+      saveState();
+
+      const isMostlyEnglish = /^[A-Za-z0-9\s.,?!'"’\-]+$/.test(q);
+      if (isMostlyEnglish) {
+        setAiMessage(q, '（あなたが設定した質問）', 'encouraging');
+        speakText(q);
+        return;
+      }
+
+      if (state.apiKey) {
+        document.getElementById('status-hint').textContent = '質問を作成中...';
+        const reply = await fetchGeminiCustomQuestion(q);
+        document.getElementById('status-hint').textContent = '';
+        setAiMessage(reply.en, reply.ja, 'encouraging');
+        speakText(reply.en);
+      } else {
+        const en = `Let's talk about this! Please answer in English.`;
+        const ja = `質問テーマ: ${q}`;
+        setAiMessage(en, ja, 'encouraging');
+        speakText(en);
+      }
+    }
+
+    async function fetchGeminiCustomQuestion(questionText) {
+      const char = getCurrentChar();
+      const systemInstruction = `
+${char.personaPrompt}
+Translate or turn the student's requested question topic into ONE short, friendly English question spoken directly to a Japanese high school student.
+Return ONLY valid JSON:
+{"en": "the question in English", "ja": "natural Japanese translation"}
+      `.trim();
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents: [{ role: 'user', parts: [{ text: questionText }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          }
+        );
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = JSON.parse(raw);
+        return {
+          en: parsed.en || "What do you think about that?",
+          ja: parsed.ja || questionText
+        };
+      } catch (e) {
+        return { en: "Tell me about it in English!", ja: questionText };
+      }
+    }
+
+    async function handleUserSpokenText(userText) {
+      const addedWords = countEnglishWords(userText);
+      const prevRank = getRankInfo(state.totalWords).current.level;
+      state.totalWords += addedWords;
+      const newRankInfo = getRankInfo(state.totalWords);
+
+      const wordBadge = document.getElementById('turn-word-badge');
+      wordBadge.textContent = `+${addedWords} words`;
+      wordBadge.classList.remove('hidden');
+
+      state.history.push({
+        role: 'user',
+        text: userText,
+        words: addedWords,
+        charName: getCurrentChar().name,
+        scene: state.scene.name,
+        time: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })
+      });
+      saveState();
+      updateRankUI();
+
+      if (newRankInfo.current.level > prevRank) {
+        launchConfetti();
+        document.getElementById('rankup-icon').textContent = newRankInfo.current.icon;
+        document.getElementById('rankup-title').textContent = `Lv.${newRankInfo.current.level} ${newRankInfo.current.name}スピーカー`;
+        document.getElementById('rankup-modal').classList.remove('hidden');
+      }
+
+      document.getElementById('status-hint').textContent = '考え中...';
+      setExpression('thinking');
+
+      const reply = state.apiKey
+        ? await fetchGeminiReply(userText)
+        : generateDemoReply(userText);
+
+      document.getElementById('status-hint').textContent = '';
+      state.history.push({
+        role: 'ai',
+        text: reply.en,
+        ja: reply.ja,
+        expression: reply.expression,
+        charName: getCurrentChar().name,
+        scene: state.scene.name,
+        time: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })
+      });
+      saveState();
+
+      setAiMessage(reply.en, reply.ja, reply.expression);
+      speakText(reply.en);
+    }
+
+    function generateDemoReply(userText) {
+      const lower = userText.toLowerCase();
+      if (lower.includes('hello') || lower.includes('hi')) {
+        return {
+          en: `Hey! I'm so happy to see you ${state.scene.en}! What do you want to do here?`,
+          ja: `やあ！${state.scene.name}で会えてうれしいな！ここでは何をしたい？`,
+          expression: 'happy'
+        };
+      }
+      if (lower.includes('like') || lower.includes('love') || lower.includes('good') || lower.includes('fun')) {
+        return {
+          en: "That sounds awesome! Tell me more about what you like!",
+          ja: "それすっごくいいね！好きなこと、もっと教えてほしいな！",
+          expression: 'happy'
+        };
+      }
+      if (lower.includes('hard') || lower.includes('difficult') || lower.includes('tired')) {
+        return {
+          en: "You're doing great! Don't worry, just take a deep breath and try one more sentence.",
+          ja: "すごくがんばってるよ！大丈夫、深呼吸してもう一文だけ話してみよう。",
+          expression: 'encouraging'
+        };
+      }
+      const samples = [
+        {
+          en: `Oh, nice English! Being ${state.scene.en} makes talking even more fun. What else?`,
+          ja: `おお、素敵な英語だね！${state.scene.name}だとお話しがもっと楽しいね。ほかには？`,
+          expression: 'happy'
+        },
+        {
+          en: "Interesting! Can you say a little more about that?",
+          ja: "おもしろいね！そのことについてもう少し詳しく話せるかな？",
+          expression: 'encouraging'
+        }
+      ];
+      return samples[Math.floor(Math.random() * samples.length)];
+    }
+
+    async function fetchGeminiReply(userText) {
+      const char = getCurrentChar();
+      const topicLine = state.customQuestion
+        ? `The student previously set this conversation question/topic: "${state.customQuestion}". Keep the follow-up relevant to it.`
+        : '';
+      const systemInstruction = `
+${char.personaPrompt}
+You are talking in English with a Japanese high school student ${state.scene.en}.
+Current season: ${state.season}, time: ${state.timeOfDay}, weather: ${state.weather}.
+${topicLine}
+Keep your reply short (1-2 simple sentences), warm, and easy to follow.
+Return ONLY valid JSON with these exact keys:
+{"en": "your English reply", "ja": "natural Japanese translation", "expression": "normal" | "happy" | "thinking" | "encouraging"}
+      `.trim();
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents: [{ role: 'user', parts: [{ text: userText }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          }
+        );
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = JSON.parse(raw);
+        return {
+          en: parsed.en || "Great job! Tell me more!",
+          ja: parsed.ja || "よくできたね！もっと教えて！",
+          expression: parsed.expression || 'happy'
+        };
+      } catch (e) {
+        console.warn('Gemini API error, falling back to demo reply', e);
+        return generateDemoReply(userText);
+      }
+    }
+
+    // =========================================================================
+    // 8. イベント登録
+    // =========================================================================
+    function updateApiBadge() {
+      document.getElementById('api-mode-badge').textContent = state.apiKey
+        ? '✨ Gemini API 接続中'
+        : 'デモ応答モード（⚙️でGemini APIキーを設定すると本格的なAI会話になります）';
+    }
+
+    function openHistoryModal() {
+      const list = document.getElementById('history-list');
+      const userTurns = state.history.filter(h => h.role === 'user').length;
+      document.getElementById('history-summary').textContent = `累計 ${state.totalWords} 語 / ${userTurns} ターン`;
+      if (state.history.length === 0) {
+        list.innerHTML = `<p class="text-center text-slate-400 py-8">まだ会話の記録がありません。マイクで話しかけてみよう！</p>`;
+      } else {
+        list.innerHTML = state.history.slice().reverse().map(item => {
+          if (item.role === 'user') {
+            return `<div class="bg-pink-50 border border-pink-100 rounded-2xl p-3 ml-6">
+              <div class="text-[10px] font-bold text-pink-600 mb-0.5">あなた • +${item.words}語 • ${item.scene} (${item.time})</div>
+              <div class="font-en font-bold text-slate-800">${item.text}</div>
+            </div>`;
+          }
+          return `<div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-3 mr-6">
+            <div class="text-[10px] font-bold text-indigo-600 mb-0.5">${item.charName} • ${item.time}</div>
+            <div class="font-en font-bold text-slate-800">${item.text}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${item.ja || ''}</div>
+          </div>`;
+        }).join('');
+      }
+      document.getElementById('history-modal').classList.remove('hidden');
+    }
+
+    function openRankModal() {
+      const list = document.getElementById('rank-detail-list');
+      list.innerHTML = RANKS.map(r => {
+        const achieved = state.totalWords >= r.minWords;
+        return `<div class="flex items-center justify-between p-3 rounded-2xl border ${achieved ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200 opacity-65'}">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">${r.icon}</span>
+            <div>
+              <div class="font-extrabold text-sm text-slate-800">Lv.${r.level} ${r.name}</div>
+              <div class="text-xs text-slate-500">${r.desc}</div>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold ${achieved ? 'text-emerald-600' : 'text-slate-400'}">
+            ${achieved ? '✅ 達成' : `${r.minWords}語〜`}
+          </span>
+        </div>`;
+      }).join('');
+      document.getElementById('rank-modal').classList.remove('hidden');
+    }
+
+    function enterChatScreen() {
+      const char = getCurrentChar();
+      document.getElementById('select-screen').classList.add('hidden');
+      document.getElementById('chat-screen').classList.remove('hidden');
+
+      const badge = document.getElementById('char-name-badge');
+      badge.textContent = `${char.name}（${char.animal}）`;
+      badge.className = `text-xs font-extrabold px-2.5 py-0.5 rounded-full ${char.badgeBg}`;
+
+      document.getElementById('custom-question-input').value = state.customQuestion || '';
+      setAiMessage(char.greeting.en, char.greeting.ja, 'happy');
+      speakText(char.greeting.en);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      detectEnvironment();
+      applyBackground();
+      renderCharacterGrid();
+      updateRankUI();
+      updateApiBadge();
+      document.getElementById('api-key-input').value = state.apiKey;
+      document.getElementById('custom-question-input').value = state.customQuestion || '';
+
+      document.getElementById('start-chat-btn').addEventListener('click', enterChatScreen);
+      document.getElementById('back-to-select-btn').addEventListener('click', () => {
+        document.getElementById('chat-screen').classList.add('hidden');
+        document.getElementById('select-screen').classList.remove('hidden');
+        renderCharacterGrid();
+        updateRankUI();
+      });
+
+      document.getElementById('random-scene-btn').addEventListener('click', () => {
+        const others = SCENES.filter(s => s.id !== state.scene.id);
+        state.scene = others[Math.floor(Math.random() * others.length)];
+        applyBackground();
+      });
+
+      document.getElementById('apply-custom-question-btn').addEventListener('click', applyCustomQuestion);
+      document.getElementById('custom-question-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') applyCustomQuestion();
+      });
+
+      document.getElementById('toggle-ja-btn').addEventListener('click', () => {
+        state.isJaVisible = !state.isJaVisible;
+        document.getElementById('ai-ja-container').classList.toggle('hidden', !state.isJaVisible);
+        document.getElementById('toggle-ja-btn').innerHTML = state.isJaVisible ? '🙈 日本語を隠す' : '👀 日本語を見る';
+      });
+
+      document.getElementById('speak-again-btn').addEventListener('click', () => {
+        if (state.lastAiEn) speakText(state.lastAiEn);
+      });
+
+      document.getElementById('character-stage').addEventListener('click', () => {
+        setExpression('happy');
+      });
+
+      document.getElementById('mic-btn').addEventListener('click', () => {
+        if (!recognition) {
+          const errEl = document.getElementById('mic-error');
+          errEl.textContent = 'お使いのブラウザは音声認識に対応していません（Chrome / Edge推奨）';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (state.isListening) {
+          recognition.stop();
+        } else {
+          window.speechSynthesis.cancel();
+          recognition.start();
+        }
+      });
+
+      document.getElementById('open-history-btn').addEventListener('click', openHistoryModal);
+      document.getElementById('close-history-btn').addEventListener('click', () => document.getElementById('history-modal').classList.add('hidden'));
+      document.getElementById('close-history-btn-2').addEventListener('click', () => document.getElementById('history-modal').classList.add('hidden'));
+      document.getElementById('clear-history-btn').addEventListener('click', () => {
+        if (confirm('会話の記録と語数をリセットしますか？')) {
+          state.history = [];
+          state.totalWords = 0;
+          saveState();
+          updateRankUI();
+          openHistoryModal();
+        }
+      });
+
+      document.getElementById('open-rank-btn').addEventListener('click', openRankModal);
+      document.getElementById('close-rank-btn').addEventListener('click', () => document.getElementById('rank-modal').classList.add('hidden'));
+      document.getElementById('close-rankup-btn').addEventListener('click', () => document.getElementById('rankup-modal').classList.add('hidden'));
+
+      const openSettings = () => document.getElementById('settings-modal').classList.remove('hidden');
+      document.getElementById('open-settings-btn').addEventListener('click', openSettings);
+      document.getElementById('open-settings-from-select').addEventListener('click', openSettings);
+      document.getElementById('close-settings-btn').addEventListener('click', () => document.getElementById('settings-modal').classList.add('hidden'));
+
+      document.getElementById('save-settings-btn').addEventListener('click', () => {
+        state.apiKey = document.getElementById('api-key-input').value.trim();
+        saveState();
+        updateApiBadge();
+        document.getElementById('settings-modal').classList.add('hidden');
+      });
+
+      document.querySelectorAll('#weather-test-btns button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.manualWeather = btn.dataset.weather;
+          detectEnvironment();
+          applyBackground();
+        });
+      });
+    });
+  </script>
+</body>
+</html>
